@@ -14,6 +14,7 @@ namespace OpenEMR\Modules\Dorn;
 
 use OpenEMR\Common\Logging\EventAuditLogger;
 use OpenEMR\Common\Session\SessionWrapperFactory;
+use OpenEMR\Modules\Dorn\OpenElisFhirConnector;
 
 class DornGenHl7Order extends GenHl7OrderBase
 {
@@ -763,7 +764,12 @@ class DornGenHl7Order extends GenHl7OrderBase
             echo $out;
             exit;
         } else {
-            $response = ConnectorApi::sendOrder($labGuid, $labAccountNumber, $orderId, $pid, $out);
+            $response = OpenElisFhirConnector::sendOrder(
+                $orderId,
+                $porow,
+                $pcrow
+            );
+
             $responseMessage = !$response->isSuccess ? $response->responseMessage : $response;
         }
 

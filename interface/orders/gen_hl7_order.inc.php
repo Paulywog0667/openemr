@@ -34,6 +34,7 @@ use OpenEMR\Common\Logging\EventAuditLogger;
 use OpenEMR\Common\Orders\Hl7OrderGenerationException;
 use OpenEMR\Common\Orders\Hl7OrderResult;
 use OpenEMR\Common\Session\SessionWrapperFactory;
+use OpenEMR\Modules\Dorn\OpenElisFhirConnector;
 
 /**
  * Get array of insurance payers for the specified patient as of the specified
@@ -406,7 +407,7 @@ function default_send_hl7_order($ppid, $out)
         return xl('Internal error: Cannot find MSH-10');
     }
 
-    if ($protocol == 'DL' || $pprow['orders_path'] === '') {
+    if ($protocol == 'DL') {
         header("Pragma: public");
         header("Expires: 0");
         header("Cache-Control: must-revalidate, post-check=0, pre-check=0");
@@ -445,6 +446,14 @@ function default_send_hl7_order($ppid, $out)
         } else {
             return xl('Cannot create file') . ' "' . "$filename" . '"';
         }
+    } elseif ($protocol == 'WS') {
+        $response = OpenElisFhirConnector::sendOrder($msgid);
+
+        if ($response->isSuccess) {
+            return '';
+    }
+
+        return $response->responseMessage;
     } else { // TBD: Insert "else if ($protocol == '???') {...}" to support other protocols.
         return xl('This protocol is not implemented') . ": '$protocol'";
     }

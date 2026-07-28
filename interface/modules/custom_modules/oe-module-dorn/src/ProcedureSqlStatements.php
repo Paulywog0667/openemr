@@ -21,12 +21,14 @@ class ProcedureSqlStatements
     public static function getProcedureOrder($orderid)
     {
         $porow = sqlQuery("SELECT " .
-            "po.date_collected, po.date_ordered, po.order_priority,po.billing_type,po.clinical_hx,po.account,po.order_diagnosis, " .
+            "po.location_id, fac.uuid AS facility_uuid, fac.name As facility_name, po.date_collected, po.date_ordered, po.order_priority,po.billing_type,po.clinical_hx,po.account,po.order_diagnosis, " .
             "pp.*, " .
             "pd.pid, pd.pubpid, pd.fname, pd.lname, pd.mname, pd.DOB, pd.ss, pd.race, " .
             "pd.phone_home, pd.phone_biz, pd.sex, pd.street, pd.city, pd.state, pd.postal_code, " .
-            "f.encounter, u.fname AS docfname, u.lname AS doclname, u.npi AS docnpi, u.id as user_id " .
-            "FROM procedure_order AS po, procedure_providers AS pp, " .
+            "f.encounter, u.fname AS docfname, u.lname AS doclname, u.npi AS docnpi, u.id as user_id, u.uuid as user_uuid " .
+            "FROM procedure_order AS po " .
+            "LEFT JOIN facility AS fac ON fac.id = po.location_id, " .
+            "procedure_providers AS pp, " .
             "forms AS f, patient_data AS pd, users AS u " .
             "WHERE " .
             "po.procedure_order_id = ? AND " .
@@ -35,6 +37,10 @@ class ProcedureSqlStatements
             "f.form_id = po.procedure_order_id AND " .
             "pd.pid = f.pid AND " .
             "u.id = po.provider_id", [$orderid]);
+error_log(
+    "FHIR QUERY RESULT: " .
+    print_r($porow, true)
+);
         return $porow;
     }
     public static function getProcedureCode($orderid)
